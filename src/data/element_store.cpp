@@ -56,7 +56,16 @@ bool nextToken(char*& cursor, char* out, uint8_t outSize) {
     return false;
   }
 
-  char* end = strchr(cursor, ';');
+  char* endSemi = strchr(cursor, ';');
+  char* endComma = strchr(cursor, ',');
+  char* end = NULL;
+  if (endSemi != NULL && endComma != NULL) {
+    end = (endSemi < endComma) ? endSemi : endComma;
+  } else if (endSemi != NULL) {
+    end = endSemi;
+  } else {
+    end = endComma;
+  }
   uint8_t len = 0;
   if (end == NULL) {
     len = strlen(cursor);
@@ -117,7 +126,7 @@ uint16_t fastLineAtomicNumber(const char* line) {
   }
 
   uint16_t value = 0;
-  for (uint8_t i = 0; line[i] != '\0' && line[i] != ';'; ++i) {
+  for (uint8_t i = 0; line[i] != '\0' && line[i] != ';' && line[i] != ','; ++i) {
     if (!isdigit(line[i])) {
       return 0;
     }
