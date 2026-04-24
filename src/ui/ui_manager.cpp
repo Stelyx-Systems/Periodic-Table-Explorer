@@ -10,9 +10,6 @@ UiManager::UiManager()
       elementScreen_() {}
 
 void UiManager::begin() {
-  Serial.begin(115200);
-  Serial.println("BOOT");
-
   display_.begin(1);
   touch_.begin(display_.width(), display_.height());
 
@@ -26,14 +23,10 @@ void UiManager::update() {
   if (state_ == HOME_SCREEN) {
     HomeScreenResult result = homeScreen_.update(display_, event);
     if (result.openElement) {
-      Serial.println("GO");
       const ElementData* selected = homeScreen_.selectedElement();
       if (selected != NULL) {
-        Serial.println("OPEN");
         state_ = ELEMENT_SCREEN;
         elementScreen_.enter(display_, selected);
-      } else {
-        Serial.println("MISS");
       }
     }
     return;

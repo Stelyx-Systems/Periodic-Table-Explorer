@@ -90,13 +90,7 @@ void ElementScreen::drawElement(DisplayManager& display) {
     return;
   }
 
-  char v1[32];
-  char v2[32];
-  char v3[32];
-  char v4[32];
-  char v5[32];
-  char v6[32];
-  char atomicNumber[8];
+  char atomicNumber[4];
 
   display.fillRect(1, 1, display.width() - 2, HEADER_H - 2, color::PANEL_ALT);
 
@@ -109,29 +103,19 @@ void ElementScreen::drawElement(DisplayManager& display) {
 
   int16_t y = CONTENT_Y + 4;
   if (page_ == 0) {
-    strncpy(v1, element_->atomicMass, sizeof(v1) - 1);
-    v1[sizeof(v1) - 1] = '\0';
-    strncpy(v2, element_->electronConfig, sizeof(v2) - 1);
-    v2[sizeof(v2) - 1] = '\0';
-    strncpy(v3, element_->electronegativity, sizeof(v3) - 1);
-    v3[sizeof(v3) - 1] = '\0';
-    strncpy(v4, element_->oxidationStates, sizeof(v4) - 1);
-    v4[sizeof(v4) - 1] = '\0';
-    strncpy(v5, element_->stateOfMatter, sizeof(v5) - 1);
-    v5[sizeof(v5) - 1] = '\0';
     snprintf(atomicNumber, sizeof(atomicNumber), "%u", element_->atomicNumber);
 
     drawRow(display, y, "Atomic Number", atomicNumber);
     y += 16;
-    drawRow(display, y, "Atomic Mass", v1);
+    drawRow(display, y, "Atomic Mass", element_->atomicMass);
     y += 16;
-    drawRow(display, y, "Electron Config", v2);
+    drawRow(display, y, "Electron Config", element_->electronConfig);
     y += 16;
-    drawRow(display, y, "Electronegativity", v3);
+    drawRow(display, y, "Electronegativity", element_->electronegativity);
     y += 16;
-    drawRow(display, y, "Oxidation States", v4);
+    drawRow(display, y, "Oxidation States", element_->oxidationStates);
     y += 16;
-    drawRow(display, y, "State", v5);
+    drawRow(display, y, "State", element_->stateOfMatter);
     y += 16;
 
     char gp[18];
@@ -141,30 +125,17 @@ void ElementScreen::drawElement(DisplayManager& display) {
 
     display.drawText(132, 194, "P1/2", color::TEXT_DIM, 1, color::BG);
   } else {
-    strncpy(v1, element_->density, sizeof(v1) - 1);
-    v1[sizeof(v1) - 1] = '\0';
-    strncpy(v2, element_->meltingPoint, sizeof(v2) - 1);
-    v2[sizeof(v2) - 1] = '\0';
-    strncpy(v3, element_->boilingPoint, sizeof(v3) - 1);
-    v3[sizeof(v3) - 1] = '\0';
-    strncpy(v4, element_->atomicRadius, sizeof(v4) - 1);
-    v4[sizeof(v4) - 1] = '\0';
-    strncpy(v5, element_->ionizationEnergy, sizeof(v5) - 1);
-    v5[sizeof(v5) - 1] = '\0';
-    strncpy(v6, element_->electronAffinity, sizeof(v6) - 1);
-    v6[sizeof(v6) - 1] = '\0';
-
-    drawRow(display, y, "Density", v1);
+    drawRow(display, y, "Density", element_->density);
     y += 16;
-    drawRow(display, y, "Melting Point", v2);
+    drawRow(display, y, "Melting Point", element_->meltingPoint);
     y += 16;
-    drawRow(display, y, "Boiling Point", v3);
+    drawRow(display, y, "Boiling Point", element_->boilingPoint);
     y += 16;
-    drawRow(display, y, "Atomic Radius", v4);
+    drawRow(display, y, "Atomic Radius", element_->atomicRadius);
     y += 16;
-    drawRow(display, y, "Ionization Energy", v5);
+    drawRow(display, y, "Ionization Energy", element_->ionizationEnergy);
     y += 16;
-    drawRow(display, y, "Electron Affinity", v6);
+    drawRow(display, y, "Electron Affinity", element_->electronAffinity);
 
     display.drawText(132, 194, "P2/2", color::TEXT_DIM, 1, color::BG);
   }

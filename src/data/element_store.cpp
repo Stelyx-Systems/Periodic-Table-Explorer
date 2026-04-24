@@ -51,21 +51,12 @@ bool isNumericString(const char* s) {
   return true;
 }
 
-bool nextToken(char*& cursor, char* out, uint8_t outSize) {
+bool nextToken(char*& cursor, char* out, uint8_t outSize, char delim) {
   if (cursor == NULL || outSize == 0) {
     return false;
   }
 
-  char* endSemi = strchr(cursor, ';');
-  char* endComma = strchr(cursor, ',');
-  char* end = NULL;
-  if (endSemi != NULL && endComma != NULL) {
-    end = (endSemi < endComma) ? endSemi : endComma;
-  } else if (endSemi != NULL) {
-    end = endSemi;
-  } else {
-    end = endComma;
-  }
+  char* end = strchr(cursor, delim);
   uint8_t len = 0;
   if (end == NULL) {
     len = strlen(cursor);
@@ -90,34 +81,82 @@ bool nextToken(char*& cursor, char* out, uint8_t outSize) {
   return true;
 }
 
+char detectLineDelimiter(const char* line) {
+  if (strchr(line, ';') != NULL) {
+    return ';';
+  }
+  return ',';
+}
+
 bool parseElementLine(char* line, ui::ElementData& out) {
   char* cursor = line;
   char tok[40];
+  char delim = detectLineDelimiter(line);
 
-  if (!nextToken(cursor, tok, sizeof(tok))) return false;
+  if (!nextToken(cursor, tok, sizeof(tok), delim)) return false;
   out.atomicNumber = static_cast<uint8_t>(atoi(tok));
 
-  if (!nextToken(cursor, out.symbol, sizeof(out.symbol))) return false;
-  if (!nextToken(cursor, out.name, sizeof(out.name))) return false;
-  if (!nextToken(cursor, out.atomicMass, sizeof(out.atomicMass))) return false;
-  if (!nextToken(cursor, out.electronConfig, sizeof(out.electronConfig))) return false;
-  if (!nextToken(cursor, out.electronegativity, sizeof(out.electronegativity))) return false;
-  if (!nextToken(cursor, out.oxidationStates, sizeof(out.oxidationStates))) return false;
-  if (!nextToken(cursor, out.density, sizeof(out.density))) return false;
-  if (!nextToken(cursor, out.meltingPoint, sizeof(out.meltingPoint))) return false;
-  if (!nextToken(cursor, out.boilingPoint, sizeof(out.boilingPoint))) return false;
-  if (!nextToken(cursor, out.atomicRadius, sizeof(out.atomicRadius))) return false;
-  if (!nextToken(cursor, out.ionizationEnergy, sizeof(out.ionizationEnergy))) return false;
-  if (!nextToken(cursor, out.electronAffinity, sizeof(out.electronAffinity))) return false;
-  if (!nextToken(cursor, out.stateOfMatter, sizeof(out.stateOfMatter))) return false;
-  if (!nextToken(cursor, tok, sizeof(tok))) return false;
+  if (!nextToken(cursor, out.symbol, sizeof(out.symbol), delim)) return false;
+  if (!nextToken(cursor, out.name, sizeof(out.name), delim)) return false;
+  if (!nextToken(cursor, out.atomicMass, sizeof(out.atomicMass), delim)) return false;
+  if (!nextToken(cursor, out.electronConfig, sizeof(out.electronConfig), delim)) return false;
+  if (!nextToken(cursor, out.electronegativity, sizeof(out.electronegativity), delim)) return false;
+  if (!nextToken(cursor, out.oxidationStates, sizeof(out.oxidationStates), delim)) return false;
+  if (!nextToken(cursor, out.density, sizeof(out.density), delim)) return false;
+  if (!nextToken(cursor, out.meltingPoint, sizeof(out.meltingPoint), delim)) return false;
+  if (!nextToken(cursor, out.boilingPoint, sizeof(out.boilingPoint), delim)) return false;
+  if (!nextToken(cursor, out.atomicRadius, sizeof(out.atomicRadius), delim)) return false;
+  if (!nextToken(cursor, out.ionizationEnergy, sizeof(out.ionizationEnergy), delim)) return false;
+  if (!nextToken(cursor, out.electronAffinity, sizeof(out.electronAffinity), delim)) return false;
+  if (!nextToken(cursor, out.stateOfMatter, sizeof(out.stateOfMatter), delim)) return false;
+  if (!nextToken(cursor, tok, sizeof(tok), delim)) return false;
   out.group = static_cast<uint8_t>(atoi(tok));
-  if (!nextToken(cursor, tok, sizeof(tok))) return false;
+  if (!nextToken(cursor, tok, sizeof(tok), delim)) return false;
   out.period = static_cast<uint8_t>(atoi(tok));
-  if (!nextToken(cursor, tok, sizeof(tok))) return false;
+  if (!nextToken(cursor, tok, sizeof(tok), delim)) return false;
   out.block = tok[0] == '\0' ? '?' : tok[0];
 
   return out.atomicNumber > 0;
+}
+
+void setDefaultElementFields(ui::ElementData& out) {
+  out.atomicMass[0] = '\0';
+  out.electronConfig[0] = '\0';
+  out.electronegativity[0] = '\0';
+  out.oxidationStates[0] = '\0';
+  out.density[0] = '\0';
+  out.meltingPoint[0] = '\0';
+  out.boilingPoint[0] = '\0';
+  out.atomicRadius[0] = '\0';
+  out.ionizationEnergy[0] = '\0';
+  out.electronAffinity[0] = '\0';
+  out.stateOfMatter[0] = '\0';
+  out.group = 0;
+  out.period = 0;
+  out.block = '?';
+}
+
+bool parseMinimalElementLine(char* line, uint16_t atomicQuery, ui::ElementData& out) {
+  char* cursor = line;
+  char tokNum[10];
+  char tokSymbol[8];
+  char tokName[24];
+  char delim = detectLineDelimiter(line);
+
+  if (!nextToken(cursor, tokNum, sizeof(tokNum), delim)) return false;
+  uint16_t n = static_cast<uint16_t>(atoi(tokNum));
+  if (n != atomicQuery || n == 0 || n > 118) return false;
+
+  if (!nextToken(cursor, tokSymbol, sizeof(tokSymbol), delim)) return false;
+  if (!nextToken(cursor, tokName, sizeof(tokName), delim)) return false;
+
+  out.atomicNumber = static_cast<uint8_t>(n);
+  strncpy(out.symbol, tokSymbol, sizeof(out.symbol) - 1);
+  out.symbol[sizeof(out.symbol) - 1] = '\0';
+  strncpy(out.name, tokName, sizeof(out.name) - 1);
+  out.name[sizeof(out.name) - 1] = '\0';
+  setDefaultElementFields(out);
+  return true;
 }
 
 uint16_t fastLineAtomicNumber(const char* line) {
@@ -171,6 +210,10 @@ bool findFromSd(uint16_t atomicQuery, ui::ElementData& out) {
         file.close();
         return true;
       }
+      if (parseMinimalElementLine(line, atomicQuery, out)) {
+        file.close();
+        return true;
+      }
       continue;
     }
 
@@ -185,6 +228,10 @@ bool findFromSd(uint16_t atomicQuery, ui::ElementData& out) {
         return false;
       }
       if (parseElementLine(line, out) && out.atomicNumber == atomicQuery) {
+        file.close();
+        return true;
+      }
+      if (parseMinimalElementLine(line, atomicQuery, out)) {
         file.close();
         return true;
       }
